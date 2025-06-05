@@ -9,6 +9,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.nwh.framework.util.response.ResponseEntity;
+import org.springframework.stereotype.Component;
+
+@Component
 public class DataQueryHandler implements CommandHandler {
     private static final String DB_URL = "jdbc:mysql://172.168.10.91:2883/nwh_zhangye_new?serverTimezone=GMT%2B8&useSSL=true&allowMultiQueries=true";
     private static final String DB_USER = "root";

@@ -79,13 +79,13 @@ public class VoiceRecognitionController {
         }
     }
 
-    @PostMapping("/caht")
-    public Object caht(@RequestParam("message") String message) throws Exception {
+    @PostMapping("/chat")
+    public Object chat(@RequestParam("message") String message) throws Exception {
         return assistant.chat(1, message);
     }
 
     @PostMapping("/streamChat")
-    public SseEmitter chat(@RequestBody String message) {
+    public SseEmitter streamChat(@RequestBody String message) {
         SseEmitter emitter = new SseEmitter(30_000L);
 
         // 从请求中获取或生成会话ID（如用户ID、会话Token等）

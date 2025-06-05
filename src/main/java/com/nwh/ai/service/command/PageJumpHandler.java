@@ -2,6 +2,9 @@ package com.nwh.ai.service.command;
 
 import dev.langchain4j.data.document.Metadata;
 import com.nwh.framework.util.response.ResponseEntity;
+import org.springframework.stereotype.Component;
+
+@Component
 public class PageJumpHandler implements CommandHandler {
     @Override
     public ResponseEntity execute(Metadata metadata, String voiceInput) {

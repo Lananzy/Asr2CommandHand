@@ -9,14 +9,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/Ai/Rag")
-public class RagController {
+public class TextRagController {
     @Autowired
     private RagService ragService;
 
     @PostMapping("/importDocuments")
-    public ResponseEntity<Object> importDocuments(@RequestParam("file") MultipartFile file, @RequestParam(value = "chunkSize", defaultValue = "1000") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "200") int maxOverlap) {
+    public ResponseEntity<Object> importDocuments(@RequestParam("files") MultipartFile[] files, @RequestParam(value = "chunkSize", defaultValue = "1000") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "200") int maxOverlap) {
         ResponseEntity<Object> response = new ResponseEntity<>();
-        response.setCode(ragService.importDocuments(file, chunkSize, maxOverlap));
+        response.setCode(ragService.importDocuments(files, chunkSize, maxOverlap));
         return response;
     }
 

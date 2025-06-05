@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -28,7 +29,7 @@ class UserChatMemoryStore implements ChatMemoryStore {
     public List<ChatMessage> getMessages(Object memoryId) {
         String key = keyFor(memoryId);
         String json = redisTemplate.opsForValue().get(key);
-        return json != null ? ChatMessageDeserializer.messagesFromJson(json) : List.of();
+        return json != null ? ChatMessageDeserializer.messagesFromJson(json) : new ArrayList<ChatMessage>();
     }
 
     @Override
