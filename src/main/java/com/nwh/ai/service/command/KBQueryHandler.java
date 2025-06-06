@@ -17,7 +17,7 @@ public class KBQueryHandler implements CommandHandler {
         responseEntity.setType("KB_QUERY");
         responseEntity.setCode("1");
         responseEntity.setMessage(voiceInput);
-        responseEntity.setData(assistant.chat(0, voiceInput));
+        responseEntity.setData(assistant.chat( voiceInput));
         return responseEntity;
     }
 }

@@ -81,7 +81,7 @@ public class VoiceRecognitionController {
 
     @PostMapping("/chat")
     public Object chat(@RequestParam("message") String message) throws Exception {
-        return assistant.chat(1, message);
+        return assistant.chat( message);
     }
 
     @PostMapping("/streamChat")
