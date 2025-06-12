@@ -12,6 +12,8 @@ import com.nwh.ai.service.voice.VoiceControlProcessor;
 import com.nwh.framework.util.response.ResponseCode;
 import com.nwh.framework.util.response.ResponseEntity;
 import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.service.MemoryId;
+import dev.langchain4j.service.TokenStream;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.tika.parser.microsoft.onenote.fsshttpb.util.UuidUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,8 +22,10 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @RestController
 @RequestMapping("/Ai")
@@ -34,7 +38,7 @@ public class VoiceRecognitionController {
     StreamingChatService chatService;
 
     @PostMapping("/importVoice")
-    public ResponseEntity<Object> importVoiceCommand(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<Object> importVoiceCommand(@RequestParam("file") MultipartFile file, @RequestParam("memoryId") String memoryId) {
         ResponseEntity<Object> response = new ResponseEntity<>();
         try {
             // 1. 语音转文字
@@ -44,7 +48,7 @@ public class VoiceRecognitionController {
                 response.setMessage("语音识别失败");
                 return response;
             }
-            return voiceControlProcessor.processVoiceCommand(text);
+            return voiceControlProcessor.processVoiceCommand(text,  Integer.valueOf(memoryId));
         } catch (Exception e) {
             response.setCode(ResponseCode.FAIL);
             response.setMessage("处理失败: " + e.getMessage());
@@ -54,10 +58,10 @@ public class VoiceRecognitionController {
     }
 
     @PostMapping("/textCommand")
-    public ResponseEntity<Object> processTextCommand(@RequestParam("text") String text) {
+    public ResponseEntity<Object> processTextCommand(@RequestParam("text") String text,  @RequestParam("memoryId") String memoryId) {
         ResponseEntity<Object> response = new ResponseEntity<>();
         try {
-            return voiceControlProcessor.processVoiceCommand(text);
+            return voiceControlProcessor.processVoiceCommand(text,Integer.valueOf(memoryId));
         } catch (Exception e) {
             response.setCode(ResponseCode.FAIL);
             response.setMessage("处理失败: " + e.getMessage());
@@ -80,18 +84,69 @@ public class VoiceRecognitionController {
     }
 
     @PostMapping("/chat")
-    public Object chat(@RequestParam("message") String message) throws Exception {
-        return assistant.chat( message);
+    public SseEmitter chat(@RequestParam("message") String message, @RequestParam("memoryId") int memoryId) {
+        // 创建SseEmitter，设置超时时间（单位：毫秒）
+        SseEmitter emitter = new SseEmitter(30_000L);
+
+        // 使用AtomicBoolean跟踪SseEmitter状态
+        AtomicBoolean isEmitterCompleted = new AtomicBoolean(false);
+
+        // 获取TokenStream并配置回调
+        TokenStream tokenStream = assistant.chat(memoryId, message);
+
+        tokenStream
+                .onPartialResponse(partialResponse -> {
+                    try {
+                        // 只有当emitter未完成时才发送数据
+                        if (!isEmitterCompleted.get()) {
+                            emitter.send(SseEmitter.event().data(partialResponse));
+                        }
+                    } catch (IOException e) {
+                        if (!isEmitterCompleted.getAndSet(true)) {
+                            emitter.completeWithError(e);
+                        }
+                    }
+                })
+                .onCompleteResponse(chatResponse -> {
+                    if (!isEmitterCompleted.getAndSet(true)) {
+                        emitter.complete();
+                    }
+                })
+                .onError(error -> {
+                    error.printStackTrace();
+                    if (!isEmitterCompleted.getAndSet(true)) {
+                        emitter.completeWithError(error);
+                    }
+                })
+                .start(); // 启动TokenStream处理
+
+        // 配置SseEmitter生命周期回调
+        emitter.onCompletion(() -> {
+            System.out.println("Emitter completed");
+            isEmitterCompleted.set(true);
+        });
+
+        emitter.onTimeout(() -> {
+            System.out.println("Emitter timed out");
+            if (!isEmitterCompleted.getAndSet(true)) {
+                emitter.complete();
+            }
+        });
+
+        emitter.onError(error -> {
+            error.printStackTrace();
+            if (!isEmitterCompleted.getAndSet(true)) {
+                emitter.completeWithError(error);
+            }
+        });
+
+        return emitter;
     }
 
     @PostMapping("/streamChat")
-    public SseEmitter streamChat(@RequestBody String message) {
+    public SseEmitter streamChat(@RequestBody Map<String,  String> message) {
         SseEmitter emitter = new SseEmitter(30_000L);
-
-        // 从请求中获取或生成会话ID（如用户ID、会话Token等）
-        String memoryId = "1";
-
-        chatService.chat(memoryId, message, partialResponse -> {
+        chatService.chat(message.get("memoryId"), message.get("message"), partialResponse -> {
             try {
                 emitter.send(SseEmitter.event().data(partialResponse));
             } catch (IOException e) {

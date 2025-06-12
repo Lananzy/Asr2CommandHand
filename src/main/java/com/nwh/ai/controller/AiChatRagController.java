@@ -24,7 +24,7 @@ import java.util.List;
 * Created by lhb on 2025/6/5.
 */
 @RestController
-@RequestMapping("/AiChatRag")
+@RequestMapping("/Ai/CommandHandRag")
 public class AiChatRagController extends BaseController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AiChatRagController.class);

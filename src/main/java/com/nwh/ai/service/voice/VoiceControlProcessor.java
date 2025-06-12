@@ -8,7 +8,6 @@ import com.nwh.ai.service.command.PageJumpHandler;
 import com.nwh.framework.util.response.ResponseCode;
 import com.nwh.framework.util.response.ResponseEntity;
 //import dev.langchain4j.community.store.embedding.redis.RedisEmbeddingStore;
-import dev.langchain4j.community.store.embedding.redis.RedisEmbeddingStore;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
@@ -31,7 +30,7 @@ public class VoiceControlProcessor {
             .modelName("nomic-embed-text")
             .build();
     @Autowired
-    private RedisEmbeddingStore embeddingStore;
+    private EmbeddingStore embeddingStore;
     @Autowired
     private InMemoryEmbeddingStore<TextSegment> inMemoryEmbeddingStore;
     private static final Map<String, CommandHandler> commandHandlers = new HashMap<>();
@@ -74,6 +73,7 @@ public class VoiceControlProcessor {
         addVector("介绍一下", "KB_QUERY", "");
         addVector("规范", "KB_QUERY", "");
         addVector("流程", "KB_QUERY", "");
+        addVector("是多少", "KB_QUERY", "");
     }
 
 
@@ -90,7 +90,7 @@ public class VoiceControlProcessor {
         }
     }
 
-    public ResponseEntity processVoiceCommand(String voiceInput) {
+    public ResponseEntity processVoiceCommand(String voiceInput,Integer memoryId) {
         try {
             //todo  这一次匹配从命令向量库进行匹配  完善  匹配过后再从命令库去进行匹配 如果是知识查询混合大模型查询  再走 KB_QUERY去查询
             // 先拿内存做
@@ -103,6 +103,7 @@ public class VoiceControlProcessor {
                             .build()
             ).matches();
             Metadata metadata = new Metadata();
+            metadata.put("memoryId",memoryId);
             if (!matches.isEmpty()) {
                 EmbeddingMatch<TextSegment> match = matches.get(0);
                 if (match.score() > 0.9) {

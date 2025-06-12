@@ -8,20 +8,20 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/Ai/Rag")
+@RequestMapping("/Ai/DocumentsRag")
 public class TextRagController {
     @Autowired
     private RagService ragService;
 
     @PostMapping("/importDocuments")
-    public ResponseEntity<Object> importDocuments(@RequestParam("files") MultipartFile[] files, @RequestParam(value = "chunkSize", defaultValue = "1000") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "200") int maxOverlap) {
+    public ResponseEntity<Object> importDocuments(@RequestParam("files") MultipartFile[] files, @RequestParam(value = "chunkSize", defaultValue = "512") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "256") int maxOverlap) {
         ResponseEntity<Object> response = new ResponseEntity<>();
         response.setCode(ragService.importDocuments(files, chunkSize, maxOverlap));
         return response;
     }
 
     @PostMapping(value = "/importPublicDocuments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Object> importPublicDocuments(@RequestParam("urls") String[] urls, @RequestParam(value = "chunkSize", defaultValue = "1000") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "200") int maxOverlap) {
+    public ResponseEntity<Object> importPublicDocuments(@RequestParam("urls") String[] urls, @RequestParam(value = "chunkSize", defaultValue = "512") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "256") int maxOverlap) {
         ResponseEntity<Object> response = new ResponseEntity<>();
         response.setCode(ragService.importDocuments(urls, chunkSize, maxOverlap));
         return response;
@@ -29,7 +29,7 @@ public class TextRagController {
 
 
     @PostMapping(value = "/importAttachDocuments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Object> importAttachDocuments(@RequestParam("attachmentIds") Long[] attachmentIds, @RequestParam(value = "chunkSize", defaultValue = "1000") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "200") int maxOverlap) {
+    public ResponseEntity<Object> importAttachDocuments(@RequestParam("attachmentIds") Long[] attachmentIds, @RequestParam(value = "chunkSize", defaultValue = "512") int chunkSize, @RequestParam(value = "maxOverlap", defaultValue = "256") int maxOverlap) {
         ResponseEntity<Object> response = new ResponseEntity<>();
         response.setCode(ragService.importDocumentsFromMinio(attachmentIds, chunkSize, maxOverlap));
         return response;
