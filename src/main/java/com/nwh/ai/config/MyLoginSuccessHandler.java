@@ -1,5 +1,6 @@
 package com.nwh.ai.config;
 
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.json.JSONUtil;
 import com.nwh.ai.util.IpUtil;
 import com.nwh.framework.usersecurity.entity.Organization;
@@ -82,6 +83,7 @@ public class MyLoginSuccessHandler implements AuthenticationSuccessHandler {
         //登录日志记录
         SysLoginLog sysLoginLog = new SysLoginLog();
         String ip = HttpReqUtil.getIpAddress(request);
+        sysLoginLog.setId(IdUtil.getSnowflakeNextId());
         sysLoginLog.setIp(ip);
         //根据ip获取归属地
         //如何ip地址是172.168开头、192.168、0:0开头的都是局域网的，不进行ip解析

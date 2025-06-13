@@ -9,6 +9,7 @@ import com.nwh.ai.service.chat.CustomAssistant;
 //import com.nwh.ai.service.chat.StreamingChatService;
 import com.nwh.ai.service.chat.StreamingChatService;
 import com.nwh.ai.service.voice.VoiceControlProcessor;
+import com.nwh.framework.base.BaseController;
 import com.nwh.framework.util.response.ResponseCode;
 import com.nwh.framework.util.response.ResponseEntity;
 import dev.langchain4j.model.chat.request.ChatRequest;
@@ -29,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 @RestController
 @RequestMapping("/Ai")
-public class VoiceRecognitionController {
+public class VoiceRecognitionController extends BaseController {
     @Autowired
     VoiceControlProcessor voiceControlProcessor;
     @Autowired
@@ -38,7 +39,7 @@ public class VoiceRecognitionController {
     StreamingChatService chatService;
 
     @PostMapping("/importVoice")
-    public ResponseEntity<Object> importVoiceCommand(@RequestParam("file") MultipartFile file, @RequestParam("memoryId") String memoryId) {
+    public ResponseEntity<Object> importVoiceCommand(@RequestParam("file") MultipartFile file) {
         ResponseEntity<Object> response = new ResponseEntity<>();
         try {
             // 1. 语音转文字
@@ -48,7 +49,7 @@ public class VoiceRecognitionController {
                 response.setMessage("语音识别失败");
                 return response;
             }
-            return voiceControlProcessor.processVoiceCommand(text,  Integer.valueOf(memoryId));
+            return voiceControlProcessor.processVoiceCommand(text,getUserId());
         } catch (Exception e) {
             response.setCode(ResponseCode.FAIL);
             response.setMessage("处理失败: " + e.getMessage());
@@ -58,10 +59,10 @@ public class VoiceRecognitionController {
     }
 
     @PostMapping("/textCommand")
-    public ResponseEntity<Object> processTextCommand(@RequestParam("text") String text,  @RequestParam("memoryId") String memoryId) {
+    public ResponseEntity<Object> processTextCommand(@RequestParam("text") String text) {
         ResponseEntity<Object> response = new ResponseEntity<>();
         try {
-            return voiceControlProcessor.processVoiceCommand(text,Integer.valueOf(memoryId));
+            return voiceControlProcessor.processVoiceCommand(text,getUserId());
         } catch (Exception e) {
             response.setCode(ResponseCode.FAIL);
             response.setMessage("处理失败: " + e.getMessage());
@@ -84,7 +85,7 @@ public class VoiceRecognitionController {
     }
 
     @PostMapping("/chat")
-    public SseEmitter chat(@RequestParam("message") String message, @RequestParam("memoryId") int memoryId) {
+    public SseEmitter chat(@RequestParam("message") String message) {
         // 创建SseEmitter，设置超时时间（单位：毫秒）
         SseEmitter emitter = new SseEmitter(30_000L);
 
@@ -92,7 +93,7 @@ public class VoiceRecognitionController {
         AtomicBoolean isEmitterCompleted = new AtomicBoolean(false);
 
         // 获取TokenStream并配置回调
-        TokenStream tokenStream = assistant.chat(memoryId, message);
+        TokenStream tokenStream = assistant.chat(getUserId(), message);
 
         tokenStream
                 .onPartialResponse(partialResponse -> {

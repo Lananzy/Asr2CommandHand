@@ -5,6 +5,7 @@ import com.nwh.ai.service.command.CommandHandler;
 import com.nwh.ai.service.command.DataQueryHandler;
 import com.nwh.ai.service.command.KBQueryHandler;
 import com.nwh.ai.service.command.PageJumpHandler;
+import com.nwh.framework.base.BaseService;
 import com.nwh.framework.util.response.ResponseCode;
 import com.nwh.framework.util.response.ResponseEntity;
 //import dev.langchain4j.community.store.embedding.redis.RedisEmbeddingStore;
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 @Component
-public class VoiceControlProcessor {
+public class VoiceControlProcessor extends BaseService {
     private static final OllamaEmbeddingModel embeddingModel = OllamaEmbeddingModel.builder()
             .baseUrl("http://10.71.6.15:11434")
             .modelName("nomic-embed-text")
@@ -90,7 +91,7 @@ public class VoiceControlProcessor {
         }
     }
 
-    public ResponseEntity processVoiceCommand(String voiceInput,Integer memoryId) {
+    public ResponseEntity processVoiceCommand(String voiceInput,Long memoryId) {
         try {
             //todo  这一次匹配从命令向量库进行匹配  完善  匹配过后再从命令库去进行匹配 如果是知识查询混合大模型查询  再走 KB_QUERY去查询
             // 先拿内存做
