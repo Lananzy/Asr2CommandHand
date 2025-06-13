@@ -59,6 +59,11 @@ minio:
 
 globalproperties:
   attachmentPath: /home/attachment/dxds
+  project:
+    structure:
+          tree:
+            root: 3
+            level: 4
 
 upload:
   strategy: minio
