@@ -3,25 +3,20 @@ package com.nwh.ai.config;
 import com.nwh.ai.service.chat.CustomAssistant;
 
 import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.experimental.rag.content.retriever.sql.SqlDatabaseContentRetriever;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.chat.StreamingChatLanguageModel;
-import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.bgesmallenv15q.BgeSmallEnV15QuantizedEmbeddingModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
-import dev.langchain4j.model.ollama.OllamaEmbeddingModel;
 import dev.langchain4j.model.ollama.OllamaStreamingChatModel;
 import dev.langchain4j.rag.DefaultRetrievalAugmentor;
 import dev.langchain4j.rag.RetrievalAugmentor;
-import dev.langchain4j.rag.content.Content;
-import dev.langchain4j.rag.content.injector.ContentInjector;
-import dev.langchain4j.rag.content.injector.DefaultContentInjector;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.service.AiServices;
-import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 
 
@@ -35,15 +30,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import javax.sql.DataSource;
+
 
 @Configuration
 public class Langchain4jConfig {
     @Autowired
     private UserChatMemoryStore userChatMemoryStore;
+    @Autowired
+    private DataSource dataSource;
 
     @Bean
     public StreamingChatLanguageModel streamingChatLanguageModel() {
@@ -56,14 +51,14 @@ public class Langchain4jConfig {
     }
 
     //不在使用  使用流式模型
-    //@Bean
-    //public ChatLanguageModel chatLanguageModel() {
-    //    return OllamaChatModel.builder()
-    //            .baseUrl("http://10.71.6.15:11434")
-    //            .modelName("deepseek-r1:32b")
-    //            .temperature(0.8)
-    //            .build();
-    //}
+    @Bean
+    public ChatLanguageModel chatLanguageModel() {
+        return OllamaChatModel.builder()
+                .baseUrl("http://10.71.6.15:11434")
+                .modelName("deepseek-r1:32b")
+                .temperature(0.8)
+                .build();
+    }
 
     @Bean
     public EmbeddingModel embeddingModel() {
@@ -80,6 +75,7 @@ public class Langchain4jConfig {
                 .streamingChatLanguageModel(streamingChatLanguageModel())
                 .chatMemoryProvider(chatMemoryProvider())
                 .contentRetriever(contentRetriever())
+                .retrievalAugmentor(retrievalAugmentor())
                 .build();
     }
 
@@ -125,18 +121,22 @@ public class Langchain4jConfig {
 
     @Bean
     public ContentRetriever contentRetriever() {
-        return EmbeddingStoreContentRetriever.builder()
+        //ContentRetriever contentRetriever = SqlDatabaseContentRetriever.builder()
+        //        .dataSource(dataSource)
+        //        .chatLanguageModel(chatLanguageModel())
+        //        .build();
+        EmbeddingStoreContentRetriever build = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore())
                 .embeddingModel(embeddingModel())
                 .maxResults(3)  //  相似度匹配
                 .minScore(0.8)
                 .build();
+        return build;
     }
 
     @Bean
     public RetrievalAugmentor retrievalAugmentor() {
-        return DefaultRetrievalAugmentor.builder()
-                .contentRetriever(contentRetriever())
+        return DefaultRetrievalAugmentor.builder().contentRetriever(contentRetriever())
                 //.contentInjector(contentInjector)
                 .build();
     }

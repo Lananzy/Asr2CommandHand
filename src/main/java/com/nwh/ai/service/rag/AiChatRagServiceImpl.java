@@ -6,9 +6,12 @@ import com.github.pagehelper.PageInfo;
 import com.nwh.ai.dao.AiChatRagMapper;
 import com.nwh.ai.entity.AiChatRag;
 import com.nwh.ai.entity.AiChatRagExample;
+import com.nwh.ai.service.voice.VoiceControlProcessor;
 import com.nwh.framework.base.BaseService;
 import com.nwh.framework.util.page.OperatorEnum;
 import com.nwh.framework.util.page.PageQueryModel;
+import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,9 +24,9 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 /**
-* AiChatRagService实现
-* Created by lhb on 2025/6/5.
-*/
+ * AiChatRagService实现
+ * Created by lhb on 2025/6/5.
+ */
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class AiChatRagServiceImpl extends BaseService implements AiChatRagService {
@@ -32,58 +35,81 @@ public class AiChatRagServiceImpl extends BaseService implements AiChatRagServic
 
     @Autowired
     AiChatRagMapper aiChatRagMapper;
+    @Autowired
+    private InMemoryEmbeddingStore<TextSegment> inMemoryEmbeddingStore;
+    @Autowired
+    private VoiceControlProcessor voiceControlProcessor;
 
-    public long countByExample(AiChatRagExample example){
+    public long countByExample(AiChatRagExample example) {
         return aiChatRagMapper.countByExample(example);
     }
 
-    public int deleteByExample(AiChatRagExample example){
-        return aiChatRagMapper.deleteByExample(example);
+    public int deleteByExample(AiChatRagExample example) {
+        int i = aiChatRagMapper.deleteByExample(example);
+        return resetDb(i);
     }
 
-    public int deleteByPrimaryKey(String id){
-        return aiChatRagMapper.deleteByPrimaryKey(id);
+    public int deleteByPrimaryKey(String id) {
+        int i = aiChatRagMapper.deleteByPrimaryKey(id);
+        return resetDb(i);
     }
 
-    public int insert(AiChatRag record){
-        return aiChatRagMapper.insert(record);
+    public int insert(AiChatRag record) {
+        int i = aiChatRagMapper.insert(record);
+        return resetDb(i);
     }
 
-    public int insertSelective(AiChatRag record){
-        return aiChatRagMapper.insertSelective(record);
+    public int insertSelective(AiChatRag record) {
+        int i = aiChatRagMapper.insertSelective(record);
+        return resetDb(i);
     }
 
-    public List<AiChatRag> selectByExample(AiChatRag record){
-    AiChatRagExample example = buildExample(record);
+    private int resetDb(int i) {
+        if (i > 0) {
+            inMemoryEmbeddingStore.removeAll();
+        }
+        List<AiChatRag> aiChatRags = aiChatRagMapper.selectByExample(new AiChatRagExample());
+        aiChatRags.forEach(e -> {
+            voiceControlProcessor.addVector(e.getTextSegment(), e.getType(), e.getFinalTarget());
+        });
+        return i;
+    }
+
+    public List<AiChatRag> selectByExample(AiChatRag record) {
+        AiChatRagExample example = buildExample(record);
         return aiChatRagMapper.selectByExample(example);
     }
 
-    public PageInfo<AiChatRag> selectListPageByExample(AiChatRag record, PageQueryModel pageQueryModel){
+    public PageInfo<AiChatRag> selectListPageByExample(AiChatRag record, PageQueryModel pageQueryModel) {
         AiChatRagExample example = buildExample(record, pageQueryModel);
         example.setOrderByClause(pageQueryModel.getOrderBy());
-        PageHelper.startPage(pageQueryModel.getPageNum(),pageQueryModel.getPageSize());
+        PageHelper.startPage(pageQueryModel.getPageNum(), pageQueryModel.getPageSize());
         PageInfo<AiChatRag> pageInfo = new PageInfo<>(aiChatRagMapper.selectByExample(example));
         return pageInfo;
     }
 
-    public AiChatRag selectByPrimaryKey(String id){
+    public AiChatRag selectByPrimaryKey(String id) {
         return aiChatRagMapper.selectByPrimaryKey(id);
     }
 
-    public int updateByExampleSelective(AiChatRag record, AiChatRagExample example){
-        return aiChatRagMapper.updateByExampleSelective(record,example);
+    public int updateByExampleSelective(AiChatRag record, AiChatRagExample example) {
+        int i = aiChatRagMapper.updateByExampleSelective(record, example);
+        return resetDb(i);
     }
 
-    public int updateByExample(AiChatRag record, AiChatRagExample example){
-        return aiChatRagMapper.updateByExample(record,example);
+    public int updateByExample(AiChatRag record, AiChatRagExample example) {
+        int i = aiChatRagMapper.updateByExample(record, example);
+        return resetDb(i);
     }
 
-    public int updateByPrimaryKeySelective(AiChatRag record){
-        return aiChatRagMapper.updateByPrimaryKeySelective(record);
+    public int updateByPrimaryKeySelective(AiChatRag record) {
+        int i = aiChatRagMapper.updateByPrimaryKeySelective(record);
+        return resetDb(i);
     }
 
-    public int updateByPrimaryKey(AiChatRag record){
-        return aiChatRagMapper.updateByPrimaryKey(record);
+    public int updateByPrimaryKey(AiChatRag record) {
+        int i = aiChatRagMapper.updateByPrimaryKeySelective(record);
+        return resetDb(i);
     }
 
     private AiChatRagExample buildExample(AiChatRag record) {
@@ -91,18 +117,18 @@ public class AiChatRagServiceImpl extends BaseService implements AiChatRagServic
         AiChatRagExample.Criteria criteria = example.createCriteria();
         // 查询参数
 
-         if(StringUtils.isNotBlank(record.getId())) { 
-	   criteria.andIdEqualTo(record.getId()); 
-	 }  
-	 if(StringUtils.isNotBlank(record.getType())) { 
-	   criteria.andTypeEqualTo(record.getType()); 
-	 }  
-	 if(StringUtils.isNotBlank(record.getFileId())) { 
-	   criteria.andFileIdEqualTo(record.getFileId()); 
-	 }  
-	 if(StringUtils.isNotBlank(record.getFilePath())) { 
-	   criteria.andFilePathEqualTo(record.getFilePath()); 
-	 }  
+        if (StringUtils.isNotBlank(record.getId())) {
+            criteria.andIdEqualTo(record.getId());
+        }
+        if (StringUtils.isNotBlank(record.getType())) {
+            criteria.andTypeEqualTo(record.getType());
+        }
+        if (StringUtils.isNotBlank(record.getFileId())) {
+            criteria.andFileIdEqualTo(record.getFileId());
+        }
+        if (StringUtils.isNotBlank(record.getFilePath())) {
+            criteria.andFilePathEqualTo(record.getFilePath());
+        }
 
         return example;
     }
@@ -112,27 +138,24 @@ public class AiChatRagServiceImpl extends BaseService implements AiChatRagServic
         AiChatRagExample.Criteria criteria = example.getOredCriteria().get(0);
         example.setOrderByClause(pageQueryModel.getOrderBy());
         // todo ......
-        if(StringUtils.isNotEmpty(pageQueryModel.getConditionJson())){
-            List<PageQueryModel.ConditionModel> conditionModelList = JSON.parseArray(pageQueryModel.getConditionJson(),PageQueryModel.ConditionModel.class);
+        if (StringUtils.isNotEmpty(pageQueryModel.getConditionJson())) {
+            List<PageQueryModel.ConditionModel> conditionModelList = JSON.parseArray(pageQueryModel.getConditionJson(), PageQueryModel.ConditionModel.class);
             boolean isOR = false;
             int nOR = 1;
-            for(PageQueryModel.ConditionModel conditionModel : conditionModelList){
-                if(conditionModel.getOperator().equals(OperatorEnum.OR)){
+            for (PageQueryModel.ConditionModel conditionModel : conditionModelList) {
+                if (conditionModel.getOperator().equals(OperatorEnum.OR)) {
                     AiChatRagExample.Criteria criteriaOR = example.or();
                     isOR = true;
                     nOR++;
-                }else if(isOR){
-                    Method method = ReflectionUtils.findMethod(AiChatRagExample.Criteria.class,conditionModel.getConditionMethodName());
-                    ReflectionUtils.invokeMethod(method,example.getOredCriteria().get(nOR));
-                }else{
-                    Method method = ReflectionUtils.findMethod(AiChatRagExample.Criteria.class,conditionModel.getConditionMethodName());
-                    ReflectionUtils.invokeMethod(method,criteria);
+                } else if (isOR) {
+                    Method method = ReflectionUtils.findMethod(AiChatRagExample.Criteria.class, conditionModel.getConditionMethodName());
+                    ReflectionUtils.invokeMethod(method, example.getOredCriteria().get(nOR));
+                } else {
+                    Method method = ReflectionUtils.findMethod(AiChatRagExample.Criteria.class, conditionModel.getConditionMethodName());
+                    ReflectionUtils.invokeMethod(method, criteria);
                 }
             }
         }
         return example;
     }
-
-
-
 }

@@ -3,11 +3,6 @@ server:
 spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
-    click:
-      driverClassName: ru.yandex.clickhouse.ClickHouseDriver
-      url: jdbc:clickhouse://10.71.5.57:8123/default
-      username: default
-      password:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://172.168.10.91:2883/nwh_yangqu_yunwei?serverTimezone=GMT%2B8&useSSL=true&allowMultiQueries=true
     username: root
