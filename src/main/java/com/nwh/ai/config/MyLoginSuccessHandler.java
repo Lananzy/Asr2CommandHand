@@ -121,7 +121,7 @@ public class MyLoginSuccessHandler implements AuthenticationSuccessHandler {
         }
         sysLoginLog.setMacAddress(MacAddress);
         sysLoginLog.setComputerName(ComputerName);
-        sysLoginLogService.insert(sysLoginLog);
+        //sysLoginLogService.insert(sysLoginLog);
     }
 
 

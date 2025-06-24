@@ -1,5 +1,5 @@
 server:
-  port: 9092
+  port: 9091
 spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
@@ -46,7 +46,8 @@ mybatis:
     map-underscore-to-camel-case: true
 
 auth:
-  public_urls:  /
+  public_urls: /,/node,/nodemanager,/hcLogin/**,/dologin,/login/**,/logout,/login.html,/js/**,/css/**,/images/**,/collectMonitorData/**,/socket/**,/SectionSurface/thirdInsert,/point/saveByRemote,/DeviceMonitorData/**,/point - base - info/pile - no,/point - data - calc - result/**,/app/app - version,/app/v1,/webjars/**,/v2/**,/csrf,/Attachment/inquireImager/**,/sys/SysLoginConfig/getLoginConfig,/sys/SysLoginConfig/getConfig,/VehicleManagement/third,/onlyoffice/**,/Attachment/downloadAttachment/**,/ProcessMonthReport/**,/SysInfo/**,/oauth/**,/user/**,/sys/SysLoginConfig/getServiceConfig,/sys/SysLoginConfig/getServiceLoginConfig,/led/**,/ProcessElectronicForm/**
+
 minio:
   endpoint: http://172.168.10.76:19000/
   accessKey: minioadmin
