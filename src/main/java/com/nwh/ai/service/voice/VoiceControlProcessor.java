@@ -1,6 +1,9 @@
 package com.nwh.ai.service.voice;
 
 import com.google.common.collect.ImmutableCollection;
+import com.nwh.ai.dao.AiChatRagMapper;
+import com.nwh.ai.entity.AiChatRag;
+import com.nwh.ai.entity.AiChatRagExample;
 import com.nwh.ai.service.command.CommandHandler;
 import com.nwh.ai.service.command.DataQueryHandler;
 import com.nwh.ai.service.command.KBQueryHandler;
@@ -12,6 +15,7 @@ import com.nwh.framework.util.response.ResponseEntity;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.ollama.OllamaEmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
@@ -26,10 +30,8 @@ import java.util.*;
 
 @Component
 public class VoiceControlProcessor extends BaseService {
-    private static final OllamaEmbeddingModel embeddingModel = OllamaEmbeddingModel.builder()
-            .baseUrl("http://10.71.6.15:11434")
-            .modelName("nomic-embed-text")
-            .build();
+    @Autowired
+    private EmbeddingModel embeddingModel ;
     @Autowired
     private EmbeddingStore embeddingStore;
     @Autowired
@@ -41,13 +43,14 @@ public class VoiceControlProcessor extends BaseService {
     private PageJumpHandler pageJumpHandler;
     @Autowired
     private DataQueryHandler dataQueryHandler;
-
+    @Autowired
+    AiChatRagMapper aiChatRagMapper;
     @PostConstruct
     void init() {
         commandHandlers.put("PAGE_JUMP", pageJumpHandler);
         commandHandlers.put("DATA_QUERY", dataQueryHandler);
         commandHandlers.put("KB_QUERY", kBQueryHandler);
-        //loadCommandVectors();
+        loadCommandVectors();
     }
 
     private void loadCommandVectors() {
@@ -62,7 +65,6 @@ public class VoiceControlProcessor extends BaseService {
         //addVector("跳转土石方系统总览", "PAGE_JUMP", "/dxdsapi/123");
         //addVector("切换土石方界面", "PAGE_JUMP", "/dxdsapi/234");
         //addVector("项管系统", "PAGE_JUMP", "/dxdsapi/345");
-        //// 数据查询命令
         //addVector("当前发电量", "DATA_QUERY", "select * from sx_gk_file limit 10");
         //addVector("2号机组运行状态", "DATA_QUERY", "select * from sx_gk_file limit 10");
         // 知识库查询
@@ -75,6 +77,11 @@ public class VoiceControlProcessor extends BaseService {
         addVector("规范", "KB_QUERY", "");
         addVector("流程", "KB_QUERY", "");
         addVector("是多少", "KB_QUERY", "");
+        List<AiChatRag> aiChatRags = aiChatRagMapper.selectByExample(new AiChatRagExample());
+        aiChatRags.forEach(e -> {
+            addVector(e.getTextSegment(), e.getType(), e.getFinalTarget());
+        });
+        System.out.println("初始化命令向量库");
     }
 
 
@@ -104,7 +111,7 @@ public class VoiceControlProcessor extends BaseService {
                             .build()
             ).matches();
             Metadata metadata = new Metadata();
-            metadata.put("memoryId",memoryId);
+
             if (!matches.isEmpty()) {
                 EmbeddingMatch<TextSegment> match = matches.get(0);
                 if (match.score() > 0.9) {
@@ -125,6 +132,7 @@ public class VoiceControlProcessor extends BaseService {
                     }
                 }
             }
+            metadata.put("memoryId",memoryId);
             return executeCommand(metadata, voiceInput);
         } catch (Exception e) {
             System.out.println(e.getStackTrace());

@@ -1,0 +1,24 @@
+version: '3.8'  # 兼容 Docker Compose 最新版本
+
+services:
+  spring-app:  # 服务名称（自定义）
+    build:
+      context: .  # 构建上下文路径（当前项目根目录，包含 Dockerfile）
+      dockerfile: Dockerfile  # 指定 Dockerfile 路径（默认就是这个，可省略）
+    image: ai-service:1.0.0  # 构建后的镜像名称和版本
+    container_name: ai-service-container  # 容器名称（自定义）
+    restart: unless-stopped  # 容器退出时自动重启（除非手动停止）
+
+    # 端口映射：宿主机端口:容器内端口（与 Dockerfile 中的 EXPOSE 保持一致）
+    ports:
+      - "9091:9091"
+
+    # 目录挂载：将宿主机的配置文件和日志目录挂载到容器内
+    volumes:
+      - D:\home\ai\application.yml:/config/application.yml  # 配置文件挂载
+      - D:\home\logs:/app/logs  # 日志目录挂载
+
+    # 环境变量（可选，根据应用需求添加）
+    environment:
+      - TZ=Asia/Shanghai  # 时区设置（与 Dockerfile 中的时区配置呼应）
+      - JAVA_OPTS=-Xms256m -Xmx512m  # 额外的 JVM 参数（可选）

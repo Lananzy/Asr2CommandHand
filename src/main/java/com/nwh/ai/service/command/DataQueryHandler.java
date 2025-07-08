@@ -1,30 +1,37 @@
 package com.nwh.ai.service.command;
 
-
 import dev.langchain4j.data.document.Metadata;
+import com.nwh.framework.util.response.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.stereotype.Component;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.nwh.framework.util.response.ResponseEntity;
-import org.springframework.stereotype.Component;
 
 @Component
+@EnableConfigurationProperties(DataQueryHandler.DataSourceConfig.class)
 public class DataQueryHandler implements CommandHandler {
-    private static final String DB_URL = "jdbc:mysql://172.168.10.91:2883/nwh_zhangye_new?serverTimezone=GMT%2B8&useSSL=true&allowMultiQueries=true";
-    private static final String DB_USER = "root";
-    private static final String DB_PASSWORD = "/S|e1v9EqbAN2";
+
+    @Autowired
+    private DataSourceConfig dataSourceConfig;
 
     @Override
     public ResponseEntity execute(Metadata metadata, String voiceInput) {
-        ResponseEntity responseEntity=new ResponseEntity();
+        ResponseEntity responseEntity = new ResponseEntity();
         String sql = metadata.getString("target");
         responseEntity.setType("DATA_QUERY");
-        responseEntity.setMessage("查询SQL:"+sql);
+        responseEntity.setMessage("查询SQL:" + sql);
 
-        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        try (Connection conn = DriverManager.getConnection(
+                dataSourceConfig.getUrl(),
+                dataSourceConfig.getUsername(),
+                dataSourceConfig.getPassword()
+        );
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
@@ -43,7 +50,7 @@ public class DataQueryHandler implements CommandHandler {
             if (!dataList.isEmpty()) {
                 responseEntity.setCode("1");
                 responseEntity.setData(dataList);
-            }else {
+            } else {
                 responseEntity.setCode("0");
                 responseEntity.setMessage("查询结果为空");
                 responseEntity.setData(null);
@@ -54,6 +61,37 @@ public class DataQueryHandler implements CommandHandler {
             responseEntity.setCode("0");
             responseEntity.setMessage("查询失败: " + e.getMessage());
             return responseEntity;
+        }
+    }
+
+    @ConfigurationProperties(prefix = "spring.datasource")
+    public static class DataSourceConfig {
+        private String url;
+        private String username;
+        private String password;
+
+        public String getUrl() {
+            return url;
+        }
+
+        public void setUrl(String url) {
+            this.url = url;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
         }
     }
 }

@@ -1,65 +1,70 @@
-server:
-  port: 9091
-spring:
-  datasource:
-    type: com.alibaba.druid.pool.DruidDataSource
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://172.168.10.91:2883/nwh_yangqu_yunwei?serverTimezone=GMT%2B8&useSSL=true&allowMultiQueries=true
-    username: root
-    password: /S|e1v9EqbAN2
-    druid:
-      initial-size: 5
-      min-idle: 5
-      max-active: 20
-      max-wait: 60000
-      time-between-eviction-runs-millis: 60000
-      min-evictable-idle-time-millis: 300000
-      validation-query: SELECT 1
-      test-while-idle: true
-      test-on-borrow: false
-      test-on-return: false
-      pool-prepared-statements: true
-      max-pool-prepared-statement-per-connection-size: 20
-      # 配置监控统计拦截的filters，去掉后监控界面sql无法统计，'wall'用于防火墙
-      filters: stat,wall,log4j
-      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
-  data:
-    redis:
-      database: 10
-      host: 172.168.10.76
-      port: 6379
-      password: 123456
-    jedis:
-      pool:
-        max-active: 8  # 连接池最大连接数（使用负值表示没有限制）
-        max-wait: 3000ms # 连接池最大阻塞等待时间（使用负值表示没有限制）
-        max-idle: 8    # 连接池中的最大空闲连接
-        min-idle: 0    # 连接池中的最小空闲连接
-
-
-mybatis:
-  mapper-locations: classpath*:com/nwh/**/*.xml,classpath*:com.bim/**/*.xml # 扫描mybatis的实现dao接口*.xml文件
-  #  type-aliases-package: com.nwh.framework.usersecurity.entity #实体类取别名
-  #  config-location: classpath:/mybatis-config.xml          # 指定MyBatis运行参数配置文件位置
-  configuration:
-    ## 下划线转驼峰配置
-    map-underscore-to-camel-case: true
-
 auth:
-  public_urls: /,/node,/nodemanager,/hcLogin/**,/dologin,/login/**,/logout,/login.html,/js/**,/css/**,/images/**,/collectMonitorData/**,/socket/**,/SectionSurface/thirdInsert,/point/saveByRemote,/DeviceMonitorData/**,/point - base - info/pile - no,/point - data - calc - result/**,/app/app - version,/app/v1,/webjars/**,/v2/**,/csrf,/Attachment/inquireImager/**,/sys/SysLoginConfig/getLoginConfig,/sys/SysLoginConfig/getConfig,/VehicleManagement/third,/onlyoffice/**,/Attachment/downloadAttachment/**,/ProcessMonthReport/**,/SysInfo/**,/oauth/**,/user/**,/sys/SysLoginConfig/getServiceConfig,/sys/SysLoginConfig/getServiceLoginConfig,/led/**,/ProcessElectronicForm/**
-
-minio:
-  endpoint: http://172.168.10.76:19000/
-  accessKey: minioadmin
-  secretKey: minioadmin
-
+    public_urls: /**
 globalproperties:
-  attachmentPath: /home/attachment/dxds
-  project:
-    structure:
-          tree:
-            root: 3
-            level: 4
-
+    attachmentPath: /home/attachment/dxds
+    project:
+        structure:
+            tree:
+                level: 4
+                root: 3
+minio:
+    accessKey: minioadmin
+    endpoint: http://172.168.10.76:19000/
+    secretKey: minioadmin
+mybatis:
+    configuration:
+        map-underscore-to-camel-case: true
+    mapper-locations: classpath*:com/nwh/**/*.xml,classpath*:com.bim/**/*.xml
+server:
+    port: 9091
+spring:
+    data:
+        jedis:
+            pool:
+                max-active: 8
+                max-idle: 8
+                max-wait: 3000ms
+                min-idle: 0
+        redis:
+            database: 10
+            host: 172.168.10.76
+            password: 123456
+            port: 6379
+    datasource:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        druid:
+            connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+            filters: stat,wall,log4j
+            initial-size: 5
+            max-active: 20
+            max-pool-prepared-statement-per-connection-size: 20
+            max-wait: 60000
+            min-evictable-idle-time-millis: 300000
+            min-idle: 5
+            pool-prepared-statements: true
+            test-on-borrow: false
+            test-on-return: false
+            test-while-idle: true
+            time-between-eviction-runs-millis: 60000
+            validation-query: SELECT 1
+        password: /S|e1v9EqbAN2
+        type: com.alibaba.druid.pool.DruidDataSource
+        url: jdbc:mysql://172.168.10.91:2883/nwh_yangqu_yunwei?serverTimezone=GMT%2B8&useSSL=true&allowMultiQueries=true
+        username: root
 upload:
-  strategy: minio
+    strategy: minio
+ollama:
+    baseUrl: http://10.71.6.15:11434
+    modelName: deepseek-r1:32b
+    temperature: 0.8
+    streamingTemperature: 0.7
+
+milvus:
+    host: 172.168.10.76
+    port: 19530
+    collectionName: nwh
+    idFieldName: id
+    textFieldName: text
+    metadataFieldName: metadata
+    vectorFieldName: vector
+

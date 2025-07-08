@@ -8,7 +8,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.stereotype.Component;
 
 @ComponentScan(basePackages = {"com.nwh.ai", "com.nwh.framework",  "com.nwh.minio.**","com.nwh.minio.config","com.nwh","com.nwh.framework.base"})
-@MapperScan(basePackages = {"com.nwh.ai.dao.**",  "com.nwh.framework.**.dao.**"})
+@MapperScan(basePackages = {"com.nwh.ai.dao",  "com.nwh.framework.**.dao"})
 @SpringBootApplication
 public class AiApplication {
 
