@@ -72,6 +72,15 @@ public class AiChatRagServiceImpl extends BaseService implements AiChatRagServic
         aiChatRags.forEach(e -> {
             voiceControlProcessor.addVector(e.getTextSegment(), e.getType(), e.getFinalTarget());
         });
+        voiceControlProcessor.addVector("知识库查询", "KB_QUERY", "");
+        voiceControlProcessor.addVector("查询知识库", "KB_QUERY", "");
+        voiceControlProcessor.addVector("是什么", "KB_QUERY", "");
+        voiceControlProcessor.addVector("为什么", "KB_QUERY", "");
+        voiceControlProcessor.addVector("有哪些", "KB_QUERY", "");
+        voiceControlProcessor.addVector("介绍一下", "KB_QUERY", "");
+        voiceControlProcessor.addVector("规范", "KB_QUERY", "");
+        voiceControlProcessor.addVector("流程", "KB_QUERY", "");
+        voiceControlProcessor.addVector("是多少", "KB_QUERY", "");
         return i;
     }
 
