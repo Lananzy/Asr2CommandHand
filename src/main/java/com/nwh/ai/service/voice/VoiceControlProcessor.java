@@ -1,5 +1,6 @@
 package com.nwh.ai.service.voice;
 
+import cn.hutool.core.util.IdUtil;
 import com.google.common.collect.ImmutableCollection;
 import com.nwh.ai.dao.AiChatRagMapper;
 import com.nwh.ai.entity.AiChatRag;
@@ -12,6 +13,9 @@ import com.nwh.framework.base.BaseService;
 import com.nwh.framework.util.response.ResponseCode;
 import com.nwh.framework.util.response.ResponseEntity;
 //import dev.langchain4j.community.store.embedding.redis.RedisEmbeddingStore;
+import com.nwh.product.dao.YjPrivilegeProductMapper;
+import com.nwh.product.entity.YjPrivilegeProduct;
+import com.nwh.product.entity.YjPrivilegeProductExample;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
@@ -45,6 +49,8 @@ public class VoiceControlProcessor extends BaseService {
     private DataQueryHandler dataQueryHandler;
     @Autowired
     AiChatRagMapper aiChatRagMapper;
+    @Autowired
+    YjPrivilegeProductMapper yjPrivilegeProductMapper;
     @PostConstruct
     void init() {
         commandHandlers.put("PAGE_JUMP", pageJumpHandler);
@@ -53,20 +59,7 @@ public class VoiceControlProcessor extends BaseService {
         loadCommandVectors();
     }
 
-    private void loadCommandVectors() {
-        ////todo 这里只是写来做测试  后面需要从表里面查数据来更新 命令向量 这里只是为了去模拟
-        ////页面跳转命令
-        //addVector("打开项管界面", "PAGE_JUMP", "/dxdsapi/123");
-        //addVector("打开5D智能项管", "PAGE_JUMP", "/dxdsapi/234");
-        //addVector("打开项目管理系统", "PAGE_JUMP", "/dxdsapi/345");
-        //addVector("切换数字孪生界面", "PAGE_JUMP", "/dxdsapi/123");
-        //addVector("进入5D项管", "PAGE_JUMP", "/dxdsapi/234");
-        //addVector("查看土石方页面", "PAGE_JUMP", "/dxdsapi/345");
-        //addVector("跳转土石方系统总览", "PAGE_JUMP", "/dxdsapi/123");
-        //addVector("切换土石方界面", "PAGE_JUMP", "/dxdsapi/234");
-        //addVector("项管系统", "PAGE_JUMP", "/dxdsapi/345");
-        //addVector("当前发电量", "DATA_QUERY", "select * from sx_gk_file limit 10");
-        //addVector("2号机组运行状态", "DATA_QUERY", "select * from sx_gk_file limit 10");
+    public void loadCommandVectors() {
         // 知识库查询
         addVector("知识库查询", "KB_QUERY", "");
         addVector("查询知识库", "KB_QUERY", "");
@@ -77,7 +70,20 @@ public class VoiceControlProcessor extends BaseService {
         addVector("规范", "KB_QUERY", "");
         addVector("流程", "KB_QUERY", "");
         addVector("是多少", "KB_QUERY", "");
-        List<AiChatRag> aiChatRags = aiChatRagMapper.selectByExample(new AiChatRagExample());
+
+        YjPrivilegeProductExample yjPrivilegeProductExample = new YjPrivilegeProductExample();
+        yjPrivilegeProductExample.createCriteria().andIdNotIn(List.of(1L,2L)).andRoutingUrlIsNotNull();
+        List<YjPrivilegeProduct> yjPrivilegeProducts = yjPrivilegeProductMapper.selectByExample(yjPrivilegeProductExample);
+        List<AiChatRag> aiChatRags=new ArrayList<>();
+        yjPrivilegeProducts.forEach(e -> {
+            aiChatRags.add(new AiChatRag(IdUtil.fastUUID(), "PAGE_JUMP","","", "打开"+e.getName(), e.getRoutingUrl()));
+            aiChatRags.add(new AiChatRag(IdUtil.fastUUID(), "PAGE_JUMP","","", "跳转"+e.getName(), e.getRoutingUrl()));
+            aiChatRags.add(new AiChatRag(IdUtil.fastUUID(), "PAGE_JUMP","","", "打开"+e.getName()+"页面", e.getRoutingUrl()));
+            aiChatRags.add(new AiChatRag(IdUtil.fastUUID(), "PAGE_JUMP","","", "跳转"+e.getName()+"界面", e.getRoutingUrl()));
+
+        });
+        List<AiChatRag> list = aiChatRagMapper.selectByExample(new AiChatRagExample());
+        aiChatRags.addAll(list);
         aiChatRags.forEach(e -> {
             addVector(e.getTextSegment(), e.getType(), e.getFinalTarget());
         });
@@ -114,7 +120,7 @@ public class VoiceControlProcessor extends BaseService {
 
             if (!matches.isEmpty()) {
                 EmbeddingMatch<TextSegment> match = matches.get(0);
-                if (match.score() > 0.9) {
+                if (match.score() > 0.95) {
                     // 高置信度匹配，直接获取元数据
                     metadata = match.embedded().metadata();
                 } else {
@@ -127,7 +133,7 @@ public class VoiceControlProcessor extends BaseService {
                                     .maxResults(1)
                                     .build()
                     ).matches();
-                    if (!refinedMatches.isEmpty() && refinedMatches.get(0).score() > 0.7) {
+                    if (!refinedMatches.isEmpty() && refinedMatches.get(0).score() > 0.90) {
                         metadata = refinedMatches.get(0).embedded().metadata();
                     }
                 }
@@ -144,7 +150,7 @@ public class VoiceControlProcessor extends BaseService {
     }
 
     private String preprocessWithRegex(String text) {
-        return text.replaceAll("^(请|帮我|能不能|查看|打开|跳转至|切换|跳转|进入)", "").trim();
+        return text.replaceAll("^(请|帮我|能不能|查看|打开|跳转)", "").trim();
     }
 
     private ResponseEntity executeCommand(Metadata metadata, String voiceInput) {
@@ -160,5 +166,11 @@ public class VoiceControlProcessor extends BaseService {
         }
         return handler.execute(metadata, voiceInput);
     }
+
+
+
+
+
+
 
 }

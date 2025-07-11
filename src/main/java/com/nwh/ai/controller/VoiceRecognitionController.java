@@ -5,6 +5,7 @@ package com.nwh.ai.controller;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.json.JSONObject;
+import com.nwh.ai.entity.AttachrefDto;
 import com.nwh.ai.service.chat.CustomAssistant;
 //import com.nwh.ai.service.chat.StreamingChatService;
 import com.nwh.ai.service.chat.StreamingChatService;
@@ -12,25 +13,30 @@ import com.nwh.ai.service.voice.VoiceControlProcessor;
 import com.nwh.framework.base.BaseController;
 import com.nwh.framework.util.response.ResponseCode;
 import com.nwh.framework.util.response.ResponseEntity;
-import dev.langchain4j.model.chat.request.ChatRequest;
-import dev.langchain4j.service.MemoryId;
+import dev.langchain4j.data.document.Metadata;
+import dev.langchain4j.data.embedding.Embedding;
+import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.service.TokenStream;
+import dev.langchain4j.store.embedding.EmbeddingMatch;
+import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
+import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.tika.parser.microsoft.onenote.fsshttpb.util.UuidUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @RestController
 @RequestMapping("/Ai")
+@ApiResponse(description = "语音识别/聊天/文本命令处理")
 public class VoiceRecognitionController extends BaseController {
     @Autowired
     VoiceControlProcessor voiceControlProcessor;
@@ -38,7 +44,8 @@ public class VoiceRecognitionController extends BaseController {
     CustomAssistant assistant;
     @Autowired
     StreamingChatService chatService;
-
+    @Autowired
+    private EmbeddingModel embeddingModel;
     @Operation(summary = "导入音频文件语音识别")
     @PostMapping("/importVoice")
     public ResponseEntity<Object> importVoiceCommand(@RequestParam("file") MultipartFile file,@RequestParam("memoryId") Long memoryId) {
@@ -163,5 +170,39 @@ public class VoiceRecognitionController extends BaseController {
         emitter.onTimeout(() -> emitter.complete());
         emitter.onError(emitter::completeWithError);
         return emitter;
+    }
+
+    /**
+     * 使用向量匹配替代 FuzzyMatcher.match
+     */
+    @PostMapping("/vectorMatchFile")
+    private ResponseEntity<Object> vectorMatch(@RequestBody AttachrefDto attachrefDto) {
+        InMemoryEmbeddingStore<TextSegment> tempStore = new InMemoryEmbeddingStore<>();
+
+        // 构建候选词库并添加到向量库中
+        for (Map.Entry<Object, String> entry : attachrefDto.getCandidatesMap().entrySet()) {
+            Metadata metadata = Metadata.metadata("id", entry.getKey().toString())
+                    .put("name", entry.getValue());
+            TextSegment segment = TextSegment.textSegment(entry.getValue(), metadata);
+            Embedding embedding = embeddingModel.embed(segment.text()).content();
+            tempStore.add(embedding, segment);
+        }
+
+        // 输入文本向量化
+        Embedding queryEmbed = embeddingModel.embed(attachrefDto.getInput()).content();
+
+        // 搜索最相似的向量
+        List<EmbeddingMatch<TextSegment>> matches = tempStore.search(
+                EmbeddingSearchRequest.builder()
+                        .queryEmbedding(queryEmbed)
+                        .maxResults(1)
+                        .build()
+        ).matches();
+
+        if (!matches.isEmpty()) {
+            ResponseEntity<Object> response = new ResponseEntity<>(matches.get(0).embedded().metadata().getString("id"));
+            return response;
+        }
+        return null;
     }
 }

@@ -10,6 +10,7 @@ import com.nwh.framework.util.response.ResponseCode;
 import com.nwh.framework.util.response.ResponseEntity;
 import com.nwh.framework.validation.groups.New;
 import com.nwh.framework.validation.groups.Update;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import java.util.List;
 */
 @RestController
 @RequestMapping("/Ai/CommandHandRag")
+@ApiResponse(description = "命令服务")
 public class AiChatRagController extends BaseController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AiChatRagController.class);

@@ -2,9 +2,11 @@ package com.nwh.ai.entity;
 
 import com.nwh.framework.pk.annotations.EnumType;
 import com.nwh.framework.pk.annotations.PK;
+import lombok.AllArgsConstructor;
 
 import java.io.Serializable;
 @PK(tableName = "AiChatRag", field = "id",type = EnumType.uuid )
+@AllArgsConstructor
 public class AiChatRag implements Serializable {
     /**
      * 
@@ -37,6 +39,8 @@ public class AiChatRag implements Serializable {
     private String finalTarget;
 
     private static final long serialVersionUID = 1L;
+
+
 
     public String getId() {
         return id;

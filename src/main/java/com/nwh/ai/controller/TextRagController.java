@@ -3,13 +3,16 @@ package com.nwh.ai.controller;
 import com.nwh.ai.service.rag.RagService;
 import com.nwh.framework.util.response.ResponseEntity;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+
 @RestController
 @RequestMapping("/Ai/DocumentsRag")
+@ApiResponse(description = "文件转向量服务")
 public class TextRagController {
     @Autowired
     private RagService ragService;

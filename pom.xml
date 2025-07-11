@@ -264,7 +264,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>com.nwh.ai.AiApplication</mainClass> <!-- 指定主类 -->
+                    <mainClass>com.nwh.AiApplication</mainClass> <!-- 指定主类 -->
                 </configuration>
                 <executions>
                     <execution>

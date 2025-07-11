@@ -1,0 +1,778 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nwh.product.dao.YjPrivilegeProductMapper">
+<resultMap id="BaseResultMap" type="com.nwh.product.entity.YjPrivilegeProduct">
+    <id column="id" property="id"/>
+                    <result column="code" property="code"/>
+            <result column="name" property="name"/>
+            <result column="description" property="description"/>
+            <result column="parent_id" property="parentId"/>
+            <result column="sort_no" property="sortNo"/>
+            <result column="check_permission" property="checkPermission"/>
+            <result column="memu" property="memu"/>
+            <result column="icon_class" property="iconClass"/>
+            <result column="memo" property="memo"/>
+            <result column="tree_level" property="treeLevel"/>
+            <result column="delete_flag" property="deleteFlag"/>
+            <result column="routing_url" property="routingUrl"/>
+            <result column="display_state" property="displayState"/>
+            <result column="display_location" property="displayLocation"/>
+            <result column="basic_service_data" property="basicServiceData"/>
+            <result column="container_info" property="containerInfo"/>
+            <result column="active_rule" property="activeRule"/>
+            <result column="props" property="props"/>
+            <result column="sandbox" property="sandbox"/>
+            <result column="excludeAsset" property="excludeAsset"/>
+            <result column="pre_load" property="preLoad"/>
+            <result column="active_rule2" property="activeRule2"/>
+            <result column="memo2" property="memo2"/>
+            <result column="memo3" property="memo3"/>
+            <result column="id_path" property="idPath"/>
+            <result column="inject_token" property="injectToken"/>
+            <result column="common_module" property="commonModule"/>
+            <result column="project_code" property="projectCode"/>
+    </resultMap>
+
+    <sql id="Example_Where_Clause">
+        <where>
+            <foreach collection="oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+
+    <sql id="Update_By_Example_Where_Clause">
+        <where>
+            <foreach collection="example.oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+
+    <sql id="Base_Column_List">
+                                                id,
+                                                                code,
+                                                                name,
+                                                                description,
+                                                                parent_id,
+                                                                sort_no,
+                                                                check_permission,
+                                                                memu,
+                                                                icon_class,
+                                                                memo,
+                                                                tree_level,
+                                                                delete_flag,
+                                                                routing_url,
+                                                                display_state,
+                                                                display_location,
+                                                                basic_service_data,
+                                                                container_info,
+                                                                active_rule,
+                                                                props,
+                                                                sandbox,
+                                                                excludeAsset,
+                                                                pre_load,
+                                                                active_rule2,
+                                                                memo2,
+                                                                memo3,
+                                                                id_path,
+                                                                inject_token,
+                                                                common_module,
+                                                                project_code
+                                </sql>
+    <sql id="Page_Example_Where_Clause">
+        <where>
+            <foreach collection="example.oredCriteria" item="criteria" separator="or">
+                <if test="criteria.valid">
+                    <trim prefix="(" prefixOverrides="and" suffix=")">
+                        <foreach collection="criteria.criteria" item="criterion">
+                            <choose>
+                                <when test="criterion.noValue">
+                                    and ${criterion.condition}
+                                </when>
+                                <when test="criterion.singleValue">
+                                    and ${criterion.condition} #{criterion.value}
+                                </when>
+                                <when test="criterion.betweenValue">
+                                    and ${criterion.condition} #{criterion.value} and #{criterion.secondValue}
+                                </when>
+                                <when test="criterion.listValue">
+                                    and ${criterion.condition}
+                                    <foreach close=")" collection="criterion.value" item="listItem" open="(" separator=",">
+                                        #{listItem}
+                                    </foreach>
+                                </when>
+                                <when test="criterion.functionValue">
+                                    and ${criterion.condition} #{criterion.value} ${criterion.conditionEnd}
+                                </when>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </if>
+            </foreach>
+        </where>
+    </sql>
+    <select id="selectListPageByExample" resultMap="BaseResultMap" flushCache="true">
+        select
+        <include refid="Base_Column_List"/>
+        from yj_privilege_product
+        <if test="_parameter!= null">
+            <include refid="Page_Example_Where_Clause"/>
+        </if>
+        <if test="example.orderByClause!= null">
+            order by ${example.orderByClause}
+        </if>
+    </select>
+    <select id="selectByExample" parameterType="com.nwh.product.entity.YjPrivilegeProductExample" resultMap="BaseResultMap">
+        select
+        <if test="distinct">
+            distinct
+        </if>
+        <include refid="Base_Column_List"/>
+        from yj_privilege_product
+        <if test="_parameter!= null">
+            <include refid="Example_Where_Clause"/>
+        </if>
+        <if test="orderByClause!= null">
+            order by ${orderByClause}
+        </if>
+    </select>
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from yj_privilege_product
+        where id = #{id}
+    </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from yj_privilege_product
+            where id = #{id}
+    </delete>
+    <delete id="deleteByExample" parameterType="com.nwh.product.entity.YjPrivilegeProductExample">
+        delete from yj_privilege_product
+        <if test="_parameter!= null">
+            <include refid="Example_Where_Clause"/>
+        </if>
+    </delete>
+    <insert id="insert" parameterType="com.nwh.product.entity.YjPrivilegeProduct">
+        insert into yj_privilege_product (
+                                                id,
+                                                                code,
+                                                                name,
+                                                                description,
+                                                                parent_id,
+                                                                sort_no,
+                                                                check_permission,
+                                                                memu,
+                                                                icon_class,
+                                                                memo,
+                                                                tree_level,
+                                                                delete_flag,
+                                                                routing_url,
+                                                                display_state,
+                                                                display_location,
+                                                                basic_service_data,
+                                                                container_info,
+                                                                active_rule,
+                                                                props,
+                                                                sandbox,
+                                                                excludeAsset,
+                                                                pre_load,
+                                                                active_rule2,
+                                                                memo2,
+                                                                memo3,
+                                                                id_path,
+                                                                inject_token,
+                                                                common_module,
+                                                                project_code
+                                    )
+            values (
+                                                                                     #{id},
+                                                                                                                #{code},
+                                                                                                                #{name},
+                                                                                                                #{description},
+                                                                                                                #{parentId},
+                                                                                                                #{sortNo},
+                                                                                                                #{checkPermission},
+                                                                                                                #{memu},
+                                                                                                                #{iconClass},
+                                                                                                                #{memo},
+                                                                                                                #{treeLevel},
+                                                                                                                #{deleteFlag},
+                                                                                                                #{routingUrl},
+                                                                                                                #{displayState},
+                                                                                                                #{displayLocation},
+                                                                                                                #{basicServiceData},
+                                                                                                                #{containerInfo},
+                                                                                                                #{activeRule},
+                                                                                                                #{props},
+                                                                                                                #{sandbox},
+                                                                                                                #{excludeAsset},
+                                                                                                                #{preLoad},
+                                                                                                                #{activeRule2},
+                                                                                                                #{memo2},
+                                                                                                                #{memo3},
+                                                                                                                #{idPath},
+                                                                                                                #{injectToken},
+                                                                                                                #{commonModule},
+                                                                                                                #{projectCode}
+                                                                     )
+    </insert>
+    <insert id="insertSelective" parameterType="com.nwh.product.entity.YjPrivilegeProduct">
+        insert into yj_privilege_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                            <if test="id != null">
+                    id,
+                </if>
+                            <if test="code != null">
+                    code,
+                </if>
+                            <if test="name != null">
+                    name,
+                </if>
+                            <if test="description != null">
+                    description,
+                </if>
+                            <if test="parentId != null">
+                    parent_id,
+                </if>
+                            <if test="sortNo != null">
+                    sort_no,
+                </if>
+                            <if test="checkPermission != null">
+                    check_permission,
+                </if>
+                            <if test="memu != null">
+                    memu,
+                </if>
+                            <if test="iconClass != null">
+                    icon_class,
+                </if>
+                            <if test="memo != null">
+                    memo,
+                </if>
+                            <if test="treeLevel != null">
+                    tree_level,
+                </if>
+                            <if test="deleteFlag != null">
+                    delete_flag,
+                </if>
+                            <if test="routingUrl != null">
+                    routing_url,
+                </if>
+                            <if test="displayState != null">
+                    display_state,
+                </if>
+                            <if test="displayLocation != null">
+                    display_location,
+                </if>
+                            <if test="basicServiceData != null">
+                    basic_service_data,
+                </if>
+                            <if test="containerInfo != null">
+                    container_info,
+                </if>
+                            <if test="activeRule != null">
+                    active_rule,
+                </if>
+                            <if test="props != null">
+                    props,
+                </if>
+                            <if test="sandbox != null">
+                    sandbox,
+                </if>
+                            <if test="excludeAsset != null">
+                    excludeAsset,
+                </if>
+                            <if test="preLoad != null">
+                    pre_load,
+                </if>
+                            <if test="activeRule2 != null">
+                    active_rule2,
+                </if>
+                            <if test="memo2 != null">
+                    memo2,
+                </if>
+                            <if test="memo3 != null">
+                    memo3,
+                </if>
+                            <if test="idPath != null">
+                    id_path,
+                </if>
+                            <if test="injectToken != null">
+                    inject_token,
+                </if>
+                            <if test="commonModule != null">
+                    common_module,
+                </if>
+                            <if test="projectCode != null">
+                    project_code,
+                </if>
+                    </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                            <if test="id!= null">
+                    #{id},
+                </if>
+                            <if test="code!= null">
+                    #{code},
+                </if>
+                            <if test="name!= null">
+                    #{name},
+                </if>
+                            <if test="description!= null">
+                    #{description},
+                </if>
+                            <if test="parentId!= null">
+                    #{parentId},
+                </if>
+                            <if test="sortNo!= null">
+                    #{sortNo},
+                </if>
+                            <if test="checkPermission!= null">
+                    #{checkPermission},
+                </if>
+                            <if test="memu!= null">
+                    #{memu},
+                </if>
+                            <if test="iconClass!= null">
+                    #{iconClass},
+                </if>
+                            <if test="memo!= null">
+                    #{memo},
+                </if>
+                            <if test="treeLevel!= null">
+                    #{treeLevel},
+                </if>
+                            <if test="deleteFlag!= null">
+                    #{deleteFlag},
+                </if>
+                            <if test="routingUrl!= null">
+                    #{routingUrl},
+                </if>
+                            <if test="displayState!= null">
+                    #{displayState},
+                </if>
+                            <if test="displayLocation!= null">
+                    #{displayLocation},
+                </if>
+                            <if test="basicServiceData!= null">
+                    #{basicServiceData},
+                </if>
+                            <if test="containerInfo!= null">
+                    #{containerInfo},
+                </if>
+                            <if test="activeRule!= null">
+                    #{activeRule},
+                </if>
+                            <if test="props!= null">
+                    #{props},
+                </if>
+                            <if test="sandbox!= null">
+                    #{sandbox},
+                </if>
+                            <if test="excludeAsset!= null">
+                    #{excludeAsset},
+                </if>
+                            <if test="preLoad!= null">
+                    #{preLoad},
+                </if>
+                            <if test="activeRule2!= null">
+                    #{activeRule2},
+                </if>
+                            <if test="memo2!= null">
+                    #{memo2},
+                </if>
+                            <if test="memo3!= null">
+                    #{memo3},
+                </if>
+                            <if test="idPath!= null">
+                    #{idPath},
+                </if>
+                            <if test="injectToken!= null">
+                    #{injectToken},
+                </if>
+                            <if test="commonModule!= null">
+                    #{commonModule},
+                </if>
+                            <if test="projectCode!= null">
+                    #{projectCode},
+                </if>
+                    </trim>
+    </insert>
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into yj_privilege_product(
+                                    id,
+                                                code,
+                                                name,
+                                                description,
+                                                parent_id,
+                                                sort_no,
+                                                check_permission,
+                                                memu,
+                                                icon_class,
+                                                memo,
+                                                tree_level,
+                                                delete_flag,
+                                                routing_url,
+                                                display_state,
+                                                display_location,
+                                                basic_service_data,
+                                                container_info,
+                                                active_rule,
+                                                props,
+                                                sandbox,
+                                                excludeAsset,
+                                                pre_load,
+                                                active_rule2,
+                                                memo2,
+                                                memo3,
+                                                id_path,
+                                                inject_token,
+                                                common_module,
+                                                project_code
+                            )
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+                                                #{item.id},
+                                                                #{item.code},
+                                                                #{item.name},
+                                                                #{item.description},
+                                                                #{item.parentId},
+                                                                #{item.sortNo},
+                                                                #{item.checkPermission},
+                                                                #{item.memu},
+                                                                #{item.iconClass},
+                                                                #{item.memo},
+                                                                #{item.treeLevel},
+                                                                #{item.deleteFlag},
+                                                                #{item.routingUrl},
+                                                                #{item.displayState},
+                                                                #{item.displayLocation},
+                                                                #{item.basicServiceData},
+                                                                #{item.containerInfo},
+                                                                #{item.activeRule},
+                                                                #{item.props},
+                                                                #{item.sandbox},
+                                                                #{item.excludeAsset},
+                                                                #{item.preLoad},
+                                                                #{item.activeRule2},
+                                                                #{item.memo2},
+                                                                #{item.memo3},
+                                                                #{item.idPath},
+                                                                #{item.injectToken},
+                                                                #{item.commonModule},
+                                                                #{item.projectCode}
+                                        )
+        </foreach>
+    </insert>
+    <select id="countByExample" parameterType="com.nwh.product.entity.YjPrivilegeProductExample" resultType="java.lang.Long">
+        select count(*) from yj_privilege_product
+        <if test="_parameter!= null">
+            <include refid="Example_Where_Clause"/>
+        </if>
+    </select>
+    <update id="updateByExampleSelective" parameterType="map">
+        update yj_privilege_product
+        <set>
+                            <if test="record.id != null">
+                    id = #{record.id},
+                </if>
+                            <if test="record.code != null">
+                    code = #{record.code},
+                </if>
+                            <if test="record.name != null">
+                    name = #{record.name},
+                </if>
+                            <if test="record.description != null">
+                    description = #{record.description},
+                </if>
+                            <if test="record.parentId != null">
+                    parent_id = #{record.parentId},
+                </if>
+                            <if test="record.sortNo != null">
+                    sort_no = #{record.sortNo},
+                </if>
+                            <if test="record.checkPermission != null">
+                    check_permission = #{record.checkPermission},
+                </if>
+                            <if test="record.memu != null">
+                    memu = #{record.memu},
+                </if>
+                            <if test="record.iconClass != null">
+                    icon_class = #{record.iconClass},
+                </if>
+                            <if test="record.memo != null">
+                    memo = #{record.memo},
+                </if>
+                            <if test="record.treeLevel != null">
+                    tree_level = #{record.treeLevel},
+                </if>
+                            <if test="record.deleteFlag != null">
+                    delete_flag = #{record.deleteFlag},
+                </if>
+                            <if test="record.routingUrl != null">
+                    routing_url = #{record.routingUrl},
+                </if>
+                            <if test="record.displayState != null">
+                    display_state = #{record.displayState},
+                </if>
+                            <if test="record.displayLocation != null">
+                    display_location = #{record.displayLocation},
+                </if>
+                            <if test="record.basicServiceData != null">
+                    basic_service_data = #{record.basicServiceData},
+                </if>
+                            <if test="record.containerInfo != null">
+                    container_info = #{record.containerInfo},
+                </if>
+                            <if test="record.activeRule != null">
+                    active_rule = #{record.activeRule},
+                </if>
+                            <if test="record.props != null">
+                    props = #{record.props},
+                </if>
+                            <if test="record.sandbox != null">
+                    sandbox = #{record.sandbox},
+                </if>
+                            <if test="record.excludeAsset != null">
+                    excludeAsset = #{record.excludeAsset},
+                </if>
+                            <if test="record.preLoad != null">
+                    pre_load = #{record.preLoad},
+                </if>
+                            <if test="record.activeRule2 != null">
+                    active_rule2 = #{record.activeRule2},
+                </if>
+                            <if test="record.memo2 != null">
+                    memo2 = #{record.memo2},
+                </if>
+                            <if test="record.memo3 != null">
+                    memo3 = #{record.memo3},
+                </if>
+                            <if test="record.idPath != null">
+                    id_path = #{record.idPath},
+                </if>
+                            <if test="record.injectToken != null">
+                    inject_token = #{record.injectToken},
+                </if>
+                            <if test="record.commonModule != null">
+                    common_module = #{record.commonModule},
+                </if>
+                            <if test="record.projectCode != null">
+                    project_code = #{record.projectCode},
+                </if>
+                    </set>
+        <if test="_parameter!= null">
+            <include refid="Update_By_Example_Where_Clause"/>
+        </if>
+    </update>
+    <update id="updateByExample" parameterType="map">
+        update yj_privilege_product
+        set
+                                    id = #{record.id},
+                                                code = #{record.code},
+                                                name = #{record.name},
+                                                description = #{record.description},
+                                                parent_id = #{record.parentId},
+                                                sort_no = #{record.sortNo},
+                                                check_permission = #{record.checkPermission},
+                                                memu = #{record.memu},
+                                                icon_class = #{record.iconClass},
+                                                memo = #{record.memo},
+                                                tree_level = #{record.treeLevel},
+                                                delete_flag = #{record.deleteFlag},
+                                                routing_url = #{record.routingUrl},
+                                                display_state = #{record.displayState},
+                                                display_location = #{record.displayLocation},
+                                                basic_service_data = #{record.basicServiceData},
+                                                container_info = #{record.containerInfo},
+                                                active_rule = #{record.activeRule},
+                                                props = #{record.props},
+                                                sandbox = #{record.sandbox},
+                                                excludeAsset = #{record.excludeAsset},
+                                                pre_load = #{record.preLoad},
+                                                active_rule2 = #{record.activeRule2},
+                                                memo2 = #{record.memo2},
+                                                memo3 = #{record.memo3},
+                                                id_path = #{record.idPath},
+                                                inject_token = #{record.injectToken},
+                                                common_module = #{record.commonModule},
+                                                project_code = #{record.projectCode}
+                            <if test="_parameter!= null">
+            <include refid="Update_By_Example_Where_Clause"/>
+        </if>
+    </update>
+    <update id="updateByPrimaryKeySelective" parameterType="com.nwh.product.entity.YjPrivilegeProduct">
+        update yj_privilege_product
+        <set>
+                                                                            <if test="code != null">
+                        code = #{code},
+                    </if>
+                                                                <if test="name != null">
+                        name = #{name},
+                    </if>
+                                                                <if test="description != null">
+                        description = #{description},
+                    </if>
+                                                                <if test="parentId != null">
+                        parent_id = #{parentId},
+                    </if>
+                                                                <if test="sortNo != null">
+                        sort_no = #{sortNo},
+                    </if>
+                                                                <if test="checkPermission != null">
+                        check_permission = #{checkPermission},
+                    </if>
+                                                                <if test="memu != null">
+                        memu = #{memu},
+                    </if>
+                                                                <if test="iconClass != null">
+                        icon_class = #{iconClass},
+                    </if>
+                                                                <if test="memo != null">
+                        memo = #{memo},
+                    </if>
+                                                                <if test="treeLevel != null">
+                        tree_level = #{treeLevel},
+                    </if>
+                                                                <if test="deleteFlag != null">
+                        delete_flag = #{deleteFlag},
+                    </if>
+                                                                <if test="routingUrl != null">
+                        routing_url = #{routingUrl},
+                    </if>
+                                                                <if test="displayState != null">
+                        display_state = #{displayState},
+                    </if>
+                                                                <if test="displayLocation != null">
+                        display_location = #{displayLocation},
+                    </if>
+                                                                <if test="basicServiceData != null">
+                        basic_service_data = #{basicServiceData},
+                    </if>
+                                                                <if test="containerInfo != null">
+                        container_info = #{containerInfo},
+                    </if>
+                                                                <if test="activeRule != null">
+                        active_rule = #{activeRule},
+                    </if>
+                                                                <if test="props != null">
+                        props = #{props},
+                    </if>
+                                                                <if test="sandbox != null">
+                        sandbox = #{sandbox},
+                    </if>
+                                                                <if test="excludeAsset != null">
+                        excludeAsset = #{excludeAsset},
+                    </if>
+                                                                <if test="preLoad != null">
+                        pre_load = #{preLoad},
+                    </if>
+                                                                <if test="activeRule2 != null">
+                        active_rule2 = #{activeRule2},
+                    </if>
+                                                                <if test="memo2 != null">
+                        memo2 = #{memo2},
+                    </if>
+                                                                <if test="memo3 != null">
+                        memo3 = #{memo3},
+                    </if>
+                                                                <if test="idPath != null">
+                        id_path = #{idPath},
+                    </if>
+                                                                <if test="injectToken != null">
+                        inject_token = #{injectToken},
+                    </if>
+                                                                <if test="commonModule != null">
+                        common_module = #{commonModule},
+                    </if>
+                                                                <if test="projectCode != null">
+                        project_code = #{projectCode},
+                    </if>
+                                    </set>
+        where id = #{id}
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.nwh.product.entity.YjPrivilegeProduct">
+        update yj_privilege_product
+            set
+                                                                                                    code = #{code},
+                                                                                                            name = #{name},
+                                                                                                            description = #{description},
+                                                                                                            parent_id = #{parentId},
+                                                                                                            sort_no = #{sortNo},
+                                                                                                            check_permission = #{checkPermission},
+                                                                                                            memu = #{memu},
+                                                                                                            icon_class = #{iconClass},
+                                                                                                            memo = #{memo},
+                                                                                                            tree_level = #{treeLevel},
+                                                                                                            delete_flag = #{deleteFlag},
+                                                                                                            routing_url = #{routingUrl},
+                                                                                                            display_state = #{displayState},
+                                                                                                            display_location = #{displayLocation},
+                                                                                                            basic_service_data = #{basicServiceData},
+                                                                                                            container_info = #{containerInfo},
+                                                                                                            active_rule = #{activeRule},
+                                                                                                            props = #{props},
+                                                                                                            sandbox = #{sandbox},
+                                                                                                            excludeAsset = #{excludeAsset},
+                                                                                                            pre_load = #{preLoad},
+                                                                                                            active_rule2 = #{activeRule2},
+                                                                                                            memo2 = #{memo2},
+                                                                                                            memo3 = #{memo3},
+                                                                                                            id_path = #{idPath},
+                                                                                                            inject_token = #{injectToken},
+                                                                                                            common_module = #{commonModule},
+                                                                                                            project_code = #{projectCode}
+                                                        where id = #{id}
+    </update>
+    <cache type="org.mybatis.caches.ehcache.LoggingEhcache">
+        <!--
+          WARNING - @mbg.generated
+          This element is automatically generated by MyBatis Generator, do not modify.
+        -->
+    </cache>
+</mapper>
