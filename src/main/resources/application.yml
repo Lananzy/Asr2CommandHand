@@ -16,7 +16,7 @@ mybatis:
         map-underscore-to-camel-case: true
     mapper-locations: classpath*:com/nwh/**/*.xml,classpath*:com.bim/**/*.xml
 server:
-    port: 9091
+    port: 2917
 spring:
     data:
         jedis:
@@ -27,7 +27,7 @@ spring:
                 min-idle: 0
         redis:
             database: 10
-            host: 172.168.10.76
+            host: 172.168.77.21
             password: 123456
             port: 6379
     datasource:
@@ -47,24 +47,30 @@ spring:
             test-while-idle: true
             time-between-eviction-runs-millis: 60000
             validation-query: SELECT 1
-        password: /S|e1v9EqbAN2
+
         type: com.alibaba.druid.pool.DruidDataSource
-        url: jdbc:mysql://172.168.10.91:2883/nwh_yangqu_yunwei?serverTimezone=GMT%2B8&useSSL=true&allowMultiQueries=true
+        url: jdbc:mysql://172.168.77.22:2881/nwh_yangqu_yunwei?serverTimezone=GMT%2B8&useSSL=true&allowMultiQueries=true
         username: root
+        password: "root123"
 upload:
-    strategy: minio
+    strategy: disk
 ollama:
-    baseUrl: http://10.71.6.15:11434
+    baseUrl: http://172.168.77.14:11434
     modelName: deepseek-r1:32b
     temperature: 0.8
     streamingTemperature: 0.7
 
 milvus:
-    host: 172.168.10.76
+    host: 172.168.67.253
     port: 19530
     collectionName: nwh
     idFieldName: id
     textFieldName: text
     metadataFieldName: metadata
     vectorFieldName: vector
+
+
+voice:
+    recognition:
+        url: http://172.168.77.11:8178/api/v1/asr
 

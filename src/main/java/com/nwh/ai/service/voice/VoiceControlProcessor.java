@@ -105,6 +105,14 @@ public class VoiceControlProcessor extends BaseService {
     }
 
     public ResponseEntity processVoiceCommand(String voiceInput,Long memoryId) {
+        if (!(voiceInput.contains("打开") || voiceInput.contains("跳转") || voiceInput.contains("进入") || voiceInput.contains("界面") || voiceInput.contains("页面"))){
+            ResponseEntity responseEntity=new ResponseEntity();
+            responseEntity.setType("KB_QUERY");
+            responseEntity.setCode("1");
+            responseEntity.setMessage(voiceInput);
+            responseEntity.setData(voiceInput);
+            return responseEntity;
+        }
         try {
             //todo  这一次匹配从命令向量库进行匹配  完善  匹配过后再从命令库去进行匹配 如果是知识查询混合大模型查询  再走 KB_QUERY去查询
             // 先拿内存做
@@ -166,11 +174,5 @@ public class VoiceControlProcessor extends BaseService {
         }
         return handler.execute(metadata, voiceInput);
     }
-
-
-
-
-
-
 
 }

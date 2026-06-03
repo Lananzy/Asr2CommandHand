@@ -6,6 +6,7 @@ import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.json.JSONObject;
 import com.nwh.ai.entity.AttachrefDto;
+import com.nwh.ai.config.VoiceRecognitionConfig;
 import com.nwh.ai.service.chat.CustomAssistant;
 //import com.nwh.ai.service.chat.StreamingChatService;
 import com.nwh.ai.service.chat.StreamingChatService;
@@ -30,6 +31,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -46,6 +49,8 @@ public class VoiceRecognitionController extends BaseController {
     StreamingChatService chatService;
     @Autowired
     private EmbeddingModel embeddingModel;
+    @Autowired
+    private VoiceRecognitionConfig voiceRecognitionConfig;
     @Operation(summary = "导入音频文件语音识别")
     @PostMapping("/importVoice")
     public ResponseEntity<Object> importVoiceCommand(@RequestParam("file") MultipartFile file,@RequestParam("memoryId") Long memoryId) {
@@ -81,13 +86,29 @@ public class VoiceRecognitionController extends BaseController {
     }
 
     private String voiceToText(MultipartFile file) throws Exception {
+        byte[] audioBytes = file.getBytes();
+        String base64Audio = Base64.getEncoder().encodeToString(audioBytes);
 
-        HttpResponse response = HttpRequest.post("http://10.71.6.15:8000/api/recognize")
-                .form("file", file.getInputStream(), file.getOriginalFilename())
+        Map<String, Object> requestData = new HashMap<>();
+        requestData.put("audio", base64Audio);
+        requestData.put("audio_format", "wav");
+        requestData.put("sample_rate", 16000);
+        requestData.put("lang", "zh_cn");
+        requestData.put("punc", false);
+
+        HttpResponse response = HttpRequest.post(voiceRecognitionConfig.getUrl())
+                .header("Content-Type", "application/json")
+                .body(new JSONObject(requestData).toString())
                 .execute();
+
         if (response.getStatus() == 200) {
             JSONObject result = new JSONObject(response.body());
-            return result.getStr("text");
+            if (result.getBool("success")) {
+                JSONObject resultData = result.getJSONObject("result");
+                return resultData.getStr("transcription");
+            } else {
+                throw new Exception("语音识别失败: " + result.getStr("message"));
+            }
         } else {
             throw new Exception("语音识别服务返回错误: " + response.getStatus());
         }
